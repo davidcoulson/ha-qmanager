@@ -9,6 +9,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_VERIFY_SSL
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 
 from .api import (
     QManagerAuthError,
@@ -32,6 +33,12 @@ def _clean_host(value: str) -> str:
     """Accept 192.168.225.1, 192.168.225.1:8443 or a pasted URL; return host[:port]."""
     host = value.strip().removeprefix("https://").removeprefix("http://")
     return host.split("/", 1)[0]
+
+
+# Mask the password in the UI; never pre-fill it with the stored one.
+_PASSWORD_SELECTOR = selector.TextSelector(
+    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+)
 
 
 class QManagerConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -82,7 +89,7 @@ class QManagerConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_HOST, default=defaults.get(CONF_HOST, "192.168.225.1")): str,
-                vol.Required(CONF_PASSWORD): str,
+                vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
                 vol.Required(
                     CONF_VERIFY_SSL,
                     default=defaults.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL),
@@ -115,7 +122,7 @@ class QManagerConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR}),
             errors=errors,
         )
 
@@ -140,7 +147,7 @@ class QManagerConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_HOST, default=current[CONF_HOST]): str,
-                vol.Required(CONF_PASSWORD, default=current[CONF_PASSWORD]): str,
+                vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
                 vol.Required(CONF_VERIFY_SSL, default=current[CONF_VERIFY_SSL]): bool,
             }
         )
