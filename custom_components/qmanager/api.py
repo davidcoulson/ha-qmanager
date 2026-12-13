@@ -78,7 +78,9 @@ class QManagerClient:
             error = body.get("error")
             if status == 429 or error == "rate_limited":
                 retry = body.get("retry_after")
-                raise QManagerRateLimitedError(retry if isinstance(retry, int) else 0)
+                if isinstance(retry, bool) or not isinstance(retry, int | float):
+                    retry = 0
+                raise QManagerRateLimitedError(int(retry))
             if error == "invalid_password":
                 raise QManagerAuthError("invalid password")
         raise QManagerConnectionError(f"login returned {status}")

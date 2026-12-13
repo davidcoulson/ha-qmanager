@@ -1,5 +1,7 @@
 """Tests for the QManager integration."""
 
+import time
+
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_VERIFY_SSL
 from homeassistant.data_entry_flow import FlowResultType
@@ -79,6 +81,68 @@ async def test_user_flow_and_errors(hass, aioclient_mock):
     result = await hass.config_entries.flow.async_configure(result["flow_id"], DATA)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["result"].unique_id == "123456789012345"
+
+
+async def test_rate_limit_lockout_skips_polling(hass, aioclient_mock):
+    """After a 429 the coordinator must not touch the modem again until the lockout ends."""
+    mock_ok(aioclient_mock)
+    entry = MockConfigEntry(domain=DOMAIN, data=DATA, unique_id="x")
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = entry.runtime_data
+
+    # The modem now refuses logins. clear_requests() drops the earlier mocks too,
+    # because the matcher answers with the first registration for a URL.
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(
+        f"{BASE}/auth/login.sh", status=429, json={"error": "rate_limited", "retry_after": 120}
+    )
+    aioclient_mock.get(f"{BASE}/at_cmd/fetch_data.sh", status=401)
+
+    await coordinator.async_refresh()
+    assert coordinator._lockout_until > time.monotonic()
+
+    # One GET (401) plus one locked-out login, and nothing after that.
+    assert aioclient_mock.call_count == 2
+    await coordinator.async_refresh()
+    assert aioclient_mock.call_count == 2  # no request during the lockout
+
+    # After a successful fetch the lockout is cleared. Use an expired-but-nonzero
+    # deadline so the assertion fails if the clearing line were removed.
+    aioclient_mock.clear_requests()
+    mock_ok(aioclient_mock)
+    coordinator._lockout_until = time.monotonic() - 1
+    await coordinator.async_refresh()
+    assert coordinator._lockout_until == 0.0
+
+
+async def test_rate_limited_retry_after_types(hass):
+    """bool must not become a number (bool is an int subclass); floats are truncated."""
+    from custom_components.qmanager.api import (
+        QManagerClient,
+        QManagerRateLimitedError,
+        create_session,
+    )
+
+    client = QManagerClient(create_session(hass, False), "192.168.225.1", "pw")
+
+    async def fake(method, path, **kwargs):
+        return 429, {"error": "rate_limited", "retry_after": retry_after}
+
+    client._request = fake
+
+    async def expect(retry):
+        try:
+            await client.login()
+            raise AssertionError("expected QManagerRateLimitedError")
+        except QManagerRateLimitedError as err:
+            assert err.retry_after == retry
+
+    retry_after = True
+    await expect(0)
+    retry_after = 120.7
+    await expect(120)
 
 
 async def test_options_flow(hass, aioclient_mock):

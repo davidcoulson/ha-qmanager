@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -19,8 +20,10 @@ from .api import (
 )
 from .const import (
     CONF_SCAN_INTERVAL,
+    DEFAULT_LOCKOUT_SECONDS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    MAX_LOCKOUT_SECONDS,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
@@ -60,14 +63,25 @@ class QManagerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
         )
         self.client = client
+        # Monotonic deadline until which the modem refuses logins. While it is set the
+        # coordinator skips the modem entirely instead of hammering the locked-out
+        # login endpoint every update interval.
+        self._lockout_until = 0.0
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch the status, turning API errors into the errors Home Assistant understands."""
+        remaining = self._lockout_until - time.monotonic()
+        if remaining > 0:
+            raise UpdateFailed(f"QManager is refusing logins for another {int(remaining)}s")
         try:
-            return await self.client.status()
+            data = await self.client.status()
         except QManagerAuthError as err:
             raise ConfigEntryAuthFailed("QManager rejected the password") from err
         except QManagerRateLimitedError as err:
-            raise UpdateFailed(f"QManager is refusing logins for {err.retry_after}s") from err
+            wait = min(max(err.retry_after, DEFAULT_LOCKOUT_SECONDS), MAX_LOCKOUT_SECONDS)
+            self._lockout_until = time.monotonic() + wait
+            raise UpdateFailed(f"QManager is refusing logins; backing off for {wait}s") from err
         except QManagerConnectionError as err:
             raise UpdateFailed(str(err)) from err
+        self._lockout_until = 0.0
+        return data
