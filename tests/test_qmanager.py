@@ -3,7 +3,7 @@
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_VERIFY_SSL
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.qmanager.const import DOMAIN
 
@@ -24,7 +24,9 @@ async def test_setup_and_unload(hass, aioclient_mock):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
-    assert hass.states.get("binary_sensor.qmanager_modem_internet") or hass.states.async_all()
+    # No translation_key on the "internet" description, so HA names it after its
+    # device class (connectivity).
+    assert hass.states.get("binary_sensor.qmanager_modem_connectivity") is not None
     assert len(hass.states.async_all("sensor")) > 5
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
