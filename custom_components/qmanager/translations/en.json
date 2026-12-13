@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to QManager",
+        "description": "Enter the address and QManager admin password of the modem.",
+        "data": {
+          "host": "Host",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "host": "Usually 192.168.225.1. QManager uses a self-signed certificate, so leave certificate checking off unless you installed your own.",
+          "password": "The password you use to log in to the QManager web interface."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate QManager",
+        "description": "QManager rejected the saved password. Enter the current one.",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure QManager",
+        "data": {
+          "host": "Host",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to QManager.",
+      "invalid_auth": "The password is wrong.",
+      "rate_limited": "QManager locked the login after too many failed attempts. Wait a few minutes and try again."
+    },
+    "abort": {
+      "already_configured": "This modem is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Update interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "network_type": { "name": "Network type" },
+      "carrier": { "name": "Carrier" },
+      "apn": { "name": "APN" },
+      "service_status": { "name": "Service status" },
+      "nr_band": { "name": "5G band" },
+      "nr_rsrp": { "name": "5G RSRP" },
+      "nr_rsrq": { "name": "5G RSRQ" },
+      "nr_sinr": { "name": "5G SINR" },
+      "lte_band": { "name": "LTE band" },
+      "lte_rsrp": { "name": "LTE RSRP" },
+      "lte_rsrq": { "name": "LTE RSRQ" },
+      "lte_sinr": { "name": "LTE SINR" },
+      "total_bandwidth": { "name": "Total bandwidth" },
+      "cpu_usage": { "name": "CPU usage" },
+      "memory_usage": { "name": "Memory usage" },
+      "connection_uptime": { "name": "Connection uptime" },
+      "download_speed": { "name": "Download speed" },
+      "upload_speed": { "name": "Upload speed" },
+      "total_download": { "name": "Total download" },
+      "total_upload": { "name": "Total upload" },
+      "latency": { "name": "Latency" },
+      "jitter": { "name": "Jitter" },
+      "packet_loss": { "name": "Packet loss" },
+      "watchcat_state": { "name": "Watchdog state" },
+      "watchcat_recoveries": { "name": "Watchdog recoveries" }
+    },
+    "binary_sensor": {
+      "modem_reachable": { "name": "Modem reachable" },
+      "recovering": { "name": "Recovering" },
+      "sim_failover": { "name": "SIM failover" },
+      "sim_swap": { "name": "SIM swap detected" }
+    }
+  },
+  "services": {
+    "reload_code": {
+      "name": "Reload code",
+      "description": "Load QManager's Python files from disk again, without restarting Home Assistant."
+    }
+  }
+}
