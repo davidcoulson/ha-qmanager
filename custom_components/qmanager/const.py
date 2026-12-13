@@ -14,6 +14,11 @@ DEFAULT_VERIFY_SSL = False
 
 REQUEST_TIMEOUT = 15
 
+# How long to stop polling after a rate-limit error when the modem does not say.
+DEFAULT_LOCKOUT_SECONDS = 300
+# Ceiling on the backoff, so a bogus retry_after cannot freeze polling for years.
+MAX_LOCKOUT_SECONDS = 3600
+
 API_BASE = "/cgi-bin/quecmanager"
 LOGIN_PATH = f"{API_BASE}/auth/login.sh"
 STATUS_PATH = f"{API_BASE}/at_cmd/fetch_data.sh"

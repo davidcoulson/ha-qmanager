@@ -1,1 +1,3 @@
-pytest-homeassistant==2026.11.3
+# Built against Home Assistant 2026.2.3. hacs.json claims support from 2026.6.4,
+# but no PHCC release pins that version yet, so tests run against 2026.2.3.
+pytest-homeassistant-custom-component==0.13.316
