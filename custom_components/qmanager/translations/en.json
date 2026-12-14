@@ -76,7 +76,17 @@
       "jitter": { "name": "Jitter" },
       "packet_loss": { "name": "Packet loss" },
       "watchcat_state": { "name": "Watchdog state" },
-      "watchcat_recoveries": { "name": "Watchdog recoveries" }
+      "watchcat_recoveries": { "name": "Watchdog recoveries" },
+      "uptime": { "name": "Uptime" },
+      "lte_cell_id": { "name": "LTE cell ID" },
+      "lte_tac": { "name": "LTE TAC" },
+      "lte_pci": { "name": "LTE PCI" },
+      "nr_pci": { "name": "5G PCI" },
+      "wan_ipv4": { "name": "WAN IPv4" },
+      "wan_ipv6": { "name": "WAN IPv6" },
+      "sim_status": { "name": "SIM status" },
+      "carrier_components": { "name": "Aggregated carriers" },
+      "modem_crashes": { "name": "Modem crashes" }
     },
     "binary_sensor": {
       "modem_reachable": { "name": "Modem reachable" },

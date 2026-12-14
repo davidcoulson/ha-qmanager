@@ -65,6 +65,20 @@ def _str(*path: str) -> Callable[[dict[str, Any]], Any]:
     return lambda data: _text(dig(data, *path))
 
 
+def _id(*path: str) -> Callable[[dict[str, Any]], Any]:
+    """An identifier as text, so it is not shown with thousands separators."""
+    return lambda data: None if (v := _number(dig(data, *path))) is None else str(v)
+
+
+def _diag(key: str, value_fn: Callable[[dict[str, Any]], Any]) -> QManagerSensorDescription:
+    return QManagerSensorDescription(
+        key=key,
+        translation_key=key,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=value_fn,
+    )
+
+
 def _signal(
     key: str, path: tuple[str, str], unit: str, *, enabled: bool = True
 ) -> QManagerSensorDescription:
@@ -149,6 +163,7 @@ SENSORS: tuple[QManagerSensorDescription, ...] = (
     ),
     QManagerSensorDescription(
         key="uptime",
+        translation_key="uptime",
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.SECONDS,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -233,6 +248,15 @@ SENSORS: tuple[QManagerSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_num("watchcat", "total_recoveries"),
     ),
+    _diag("lte_cell_id", _id("lte", "cell_id")),
+    _diag("lte_tac", _id("lte", "tac")),
+    _diag("lte_pci", _id("lte", "pci")),
+    _diag("nr_pci", _id("nr", "pci")),
+    _diag("wan_ipv4", _str("network", "wan_ipv4")),
+    _diag("wan_ipv6", _str("network", "wan_ipv6")),
+    _diag("sim_status", _str("sim", "status")),
+    _diag("carrier_components", _num("network", "ca_count")),
+    _diag("modem_crashes", _num("system_health", "crash_count")),
 )
 
 

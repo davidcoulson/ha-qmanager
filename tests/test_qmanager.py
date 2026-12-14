@@ -30,6 +30,33 @@ async def test_setup_and_unload(hass, aioclient_mock):
     # device class (connectivity).
     assert hass.states.get("binary_sensor.qmanager_modem_connectivity") is not None
     assert len(hass.states.async_all("sensor")) > 5
+    states = {
+        key: hass.states.get(f"sensor.qmanager_modem_{key}").state
+        for key in (
+            "lte_cell_id",
+            "lte_tac",
+            "lte_pci",
+            "5g_pci",
+            "wan_ipv4",
+            "wan_ipv6",
+            "sim_status",
+            "aggregated_carriers",
+            "modem_crashes",
+            "uptime",
+        )
+    }
+    assert states == {
+        "lte_cell_id": "6356236",  # text, so no thousands separators
+        "lte_tac": "41207",
+        "lte_pci": "379",
+        "5g_pci": "328",
+        "wan_ipv4": "100.64.0.2",
+        "wan_ipv6": "unknown",  # not reported
+        "sim_status": "ready",
+        "aggregated_carriers": "2",
+        "modem_crashes": "0",
+        "uptime": "100",
+    }
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
 
