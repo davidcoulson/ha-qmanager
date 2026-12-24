@@ -2,6 +2,8 @@
 
 target-version = "py314"
 line-length = 100
+# Shared file from ha-hot-reload, kept identical; it must also run on older Python versions.
+extend-exclude = ["custom_components/qmanager/hot_reload.py"]
 
 [lint]
 select = [
@@ -29,4 +31,3 @@ max-complexity = 25
 
 [lint.per-file-ignores]
 "tests/*" = ["FBT003", "PT017", "S101", "D", "ANN", "PLC0415", "BLE001", "INP001", "SLF001"]
-"custom_components/qmanager/hot_reload.py" = ["ALL"]
